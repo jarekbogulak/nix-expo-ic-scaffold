@@ -1,0 +1,85 @@
+name: EAS Dev Client Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  ios-build:
+    name: iOS Dev Client (EAS)
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
+      - name: Install dependencies (mobile)
+        run: pnpm -C mobile install --frozen-lockfile || pnpm -C mobile install
+
+      - name: EAS build (iOS dev client)
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli build --non-interactive -p ios --profile development
+
+      - name: Download latest iOS dev client
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          bash scripts/detox-fetch.sh ios
+
+      - name: Upload iOS dev client artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-dev-client
+          path: mobile/bin/ExpoDevClient.app
+
+  android-build:
+    name: Android Dev Client (EAS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
+      - name: Install dependencies (mobile)
+        run: pnpm -C mobile install --frozen-lockfile || pnpm -C mobile install
+
+      - name: EAS build (Android dev client)
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli build --non-interactive -p android --profile development
+
+      - name: Download latest Android dev client
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          bash scripts/detox-fetch.sh android
+
+      - name: Upload Android dev client artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-dev-client
+          path: mobile/bin/ExpoDevClient.apk

@@ -1,0 +1,29 @@
+{
+  "name": "ic-expo", 
+  "version": "1.0.0",
+  "scripts": {
+    "env:set": "node scripts/set-env.js",
+    "start": "pnpm run dfx:start && pnpm run deploy:local && pnpm run mobile:start",
+    "dfx:start": "dfx start --clean --background",
+    "dfx:stop": "dfx stop",
+    "deploy:local": "dfx deploy && dfx generate",
+    "deploy:ic": "dfx build && dfx deploy --network ic && dfx generate",
+    "mobile:start": "cd mobile && pnpm start",
+    "mobile:install": "cd mobile && pnpm install",
+    "clean": "dfx stop && rm -rf .dfx && cd mobile && rm -rf node_modules && pnpm install",
+    "test": "pnpm -C mobile test",
+    "test:watch": "pnpm -C mobile test:watch",
+    "test:ci": "pnpm -C mobile test:ci",
+    "e2e:detox:ios": "pnpm -C mobile e2e:detox:ios",
+    "e2e:detox:android": "pnpm -C mobile e2e:detox:android",
+    "e2e:maestro:ios": "maestro test mobile/maestro/basic.yaml",
+    "e2e:maestro:android": "maestro test mobile/maestro/basic.android.yaml",
+    "eas:build:ios:dev": "pnpm -C mobile eas:build:ios:dev",
+    "eas:build:android:dev": "pnpm -C mobile eas:build:android:dev",
+    "detox:pull:ios": "pnpm -C mobile detox:pull:ios",
+    "detox:pull:android": "pnpm -C mobile detox:pull:android"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  }
+}

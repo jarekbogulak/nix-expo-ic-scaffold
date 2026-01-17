@@ -1,0 +1,112 @@
+name: Detox E2E
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios-simulator:
+    name: iOS Simulator E2E
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
+      - name: Export Expo token
+        env:
+          TOKEN: ${{ secrets['EXPO_TOKEN'] }}
+        run: |
+          if [ -n "${TOKEN:-}" ]; then
+            echo "EXPO_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify Expo token
+        run: |
+          if [ -z "${EXPO_TOKEN:-}" ]; then
+            echo "Skipping Expo login (no EXPO_TOKEN)"
+          else
+            npx --yes eas-cli whoami
+          fi
+
+      - name: Install dependencies (mobile)
+        run: pnpm -C mobile install --frozen-lockfile || pnpm -C mobile install
+
+      - name: Install iOS sim tools
+        run: |
+          brew tap wix/brew
+          brew install applesimutils watchman
+
+      - name: Pull latest iOS dev client
+        working-directory: mobile
+        run: |
+          if [ -n "${EXPO_TOKEN:-}" ]; then
+            bash scripts/detox-fetch.sh ios
+          else
+            echo "Skipping iOS dev client fetch (no EXPO_TOKEN)"
+          fi
+
+      - name: Run Detox on iOS simulator
+        run: pnpm -C mobile e2e:detox:ios
+
+  android-emulator:
+    name: Android Emulator E2E
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
+      - name: Export Expo token
+        env:
+          TOKEN: ${{ secrets['EXPO_TOKEN'] }}
+        run: |
+          if [ -n "${TOKEN:-}" ]; then
+            echo "EXPO_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify Expo token
+        run: |
+          if [ -z "${EXPO_TOKEN:-}" ]; then
+            echo "Skipping Expo login (no EXPO_TOKEN)"
+          else
+            npx --yes eas-cli whoami
+          fi
+
+      - name: Install dependencies (mobile)
+        run: pnpm -C mobile install --frozen-lockfile || pnpm -C mobile install
+
+      - name: Pull latest Android dev client
+        working-directory: mobile
+        run: |
+          if [ -n "${EXPO_TOKEN:-}" ]; then
+            bash scripts/detox-fetch.sh android
+          else
+            echo "Skipping Android dev client fetch (no EXPO_TOKEN)"
+          fi
+
+      - name: Run Detox in emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: pnpm -C mobile e2e:detox:android

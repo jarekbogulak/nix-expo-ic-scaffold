@@ -1,0 +1,82 @@
+# =================================================
+# IDEs, Editors, and OS files
+# =================================================
+.vscode/
+.idea/
+**/*~
+*.sw?
+
+# macOS
+.DS_Store
+**/.DS_Store
+*.pem
+
+# Windows
+Thumbs.db
+
+# =================================================
+# Logs and Debug files
+# =================================================
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.log*
+logs/
+*.log
+
+# =================================================
+# Dependencies
+# =================================================
+# Root dependencies
+node_modules/
+
+# Mobile app dependencies
+/mobile/node_modules/
+
+# Rust dependencies
+/target/
+
+# =================================================
+# Build artifacts and generated files
+# =================================================
+# General
+dist/
+.svelte-kit/
+
+# Internet Computer
+.dfx/
+**/declarations/ # Canister type declarations
+
+# Expo
+/mobile/.expo/
+/mobile/dist/
+/mobile/web-build/
+/mobile/expo-env.d.ts
+/mobile/.metro-health-check*
+
+# Native build artifacts
+/mobile/.kotlin/
+**/*.orig
+
+# =================================================
+# Environment & Secret files
+# =================================================
+.env
+.env*.local
+*.p12
+*.p8
+*.jks
+*.key
+*.mobileprovision
+
+# =================================================
+# Nix / direnv
+# =================================================
+.direnv/
+result
+result-*
+
+# =================================================
+# TypeScript
+# =================================================
+*.tsbuildinfo

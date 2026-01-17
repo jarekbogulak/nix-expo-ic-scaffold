@@ -1,0 +1,11 @@
+# Maestro basic flow for the Expo app (Android)
+# Requires Maestro CLI installed: https://maestro.mobile.dev
+appId: host.exp.exponent
+name: Basic launch and greet (Android)
+platform: ANDROID
+steps:
+  - launchApp
+  - assertVisible:
+      id: app-root
+  - assertVisible:
+      id: greet-text
